@@ -1,0 +1,5 @@
+tools/sources.local.json
+node_modules/
+# verbatim book phrases (anchors) live in these; they stay local
+tools/content/
+tools/lessons.json

@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ფსიქოლოგიის საფუძვლები 1: ნაბიჯ-ნაბიჯ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700&display=swap">
+<style>
+/* მათემატიკური ნიშნები (მინუსი, გამრავლება, უტოლობები, ჯამი, ფესვი…) ჩვეულებრივ ტექსტშიც მათემატიკური შრიფტით */
+@font-face{font-family:'MathSym';src:local('Cambria Math'),local('CambriaMath'),local('Cambria'),local('STIX Two Math'),local('Noto Serif'),local('Times New Roman'),local('DejaVu Serif');
+  unicode-range:U+2212,U+00D7,U+00B7,U+2264,U+2265,U+2211,U+221A,U+2223,U+2229,U+222A,U+2248,U+2260,U+2216,U+2282,U+221E,U+00B1}
+/* განლაგება: მარცხნივ გაკვეთილების სია ნაწილებად, მარჯვნივ ერთი ნაბიჯი ერთდროულად */
+:root{
+  --bg:#F1F5F8; --surface:#FFFFFF; --ink:#12202B; --muted:#546677; --line:#D5DDE5;
+  --accent:#0A6C8C; --accent-ink:#FFFFFF; --accent-soft:#E1F0F5;
+  --ok:#17794A; --ok-soft:#DDF3E6; --bad:#B23A22; --bad-soft:#FCE6E1; --hint:#6F4A00; --hint-soft:#FFF1CF;
+  --curve:#0A6C8C; --shade:#0A6C8C;
+  --sans:'MathSym','Noto Sans Georgian','Sylfaen','Segoe UI',system-ui,-apple-system,sans-serif;
+  --math:'STIX Two Text','Cambria Math','Cambria','Times New Roman',serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1418; --surface:#152028; --ink:#E5EDF2; --muted:#93A5B3; --line:#2A3A45;
+    --accent:#5CC0DB; --accent-ink:#06222B; --accent-soft:#16333E;
+    --ok:#5BCB8B; --ok-soft:#143325; --bad:#FF9279; --bad-soft:#3B1F19; --hint:#F2C66B; --hint-soft:#352D10;
+    --curve:#5CC0DB; --shade:#5CC0DB;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1418; --surface:#152028; --ink:#E5EDF2; --muted:#93A5B3; --line:#2A3A45;
+  --accent:#5CC0DB; --accent-ink:#06222B; --accent-soft:#16333E;
+  --ok:#5BCB8B; --ok-soft:#143325; --bad:#FF9279; --bad-soft:#3B1F19; --hint:#F2C66B; --hint-soft:#352D10;
+  --curve:#5CC0DB; --shade:#5CC0DB;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,textarea{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(56px,env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ზედა ზოლი */
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:18px}
+.top h1{font-size:1.7rem;line-height:1.2;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.overall{display:flex;align-items:center;gap:12px;min-width:min(100%,260px);flex:1 1 260px}
+.meter{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.overall span{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.toolbtn{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;font-size:.92rem}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:900px){.layout{grid-template-columns:300px minmax(0,1fr);gap:28px}}
+
+/* გაკვეთილების სია */
+.navbtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 14px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
+.navbtn b{font-weight:500}
+.navbtn svg{flex:none;transition:transform .2s}
+.nav.open .navbtn svg{transform:rotate(180deg)}
+.navlist{list-style:none;margin:8px 0 0;padding:0;display:none;flex-direction:column;gap:2px}
+.nav.open .navlist{display:flex}
+@media (min-width:900px){
+  .navbtn{display:none}
+  .navlist{display:flex;margin:0;max-height:calc(100vh - 40px);overflow-y:auto;padding-right:4px}
+  .nav{position:sticky;top:16px}
+}
+.part{font-size:.74rem;letter-spacing:.06em;font-weight:700;color:var(--accent);padding:14px 10px 4px;text-transform:none}
+.part:first-child{padding-top:2px}
+.li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 10px;
+  background:transparent;border:1px solid transparent;border-radius:10px;cursor:pointer;text-align:left}
+.li.cur{background:var(--surface);border-color:var(--line)}
+.li .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.76rem;font-weight:700;
+  border:1.5px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.li.cur .n{border-color:var(--accent);color:var(--accent)}
+.li.done .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.li .t{font-size:.9rem;line-height:1.35}
+.li .c{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* გაკვეთილის სათაური და წერტილები */
+.lhead{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.lnum{font-size:.78rem;letter-spacing:.06em;color:var(--muted);font-weight:500}
+.lhead h2{font-size:1.45rem;line-height:1.25;font-weight:700;text-wrap:balance}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dot{width:22px;height:22px;padding:0;background:transparent;border:0;cursor:pointer;display:grid;place-items:center}
+.dot::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.dot.done::before{background:var(--accent);border-color:var(--accent)}
+.dot.cur::before{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+.dot.done.cur::before{background:var(--accent)}
+.dot:disabled{cursor:default}
+
+/* ბარათი */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:480px){.card{padding:18px 14px}}
+.eyebrow{font-size:.78rem;letter-spacing:.06em;font-weight:700;color:var(--accent)}
+.card h3{font-size:1.25rem;line-height:1.3;font-weight:700;text-wrap:balance}
+.src{font-size:.8rem;color:var(--muted);margin-top:-8px}
+.body{display:flex;flex-direction:column;gap:12px;max-width:72ch}
+.body ul,.body ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.q{font-size:1.1rem;line-height:1.6;font-weight:500;max-width:72ch}
+.note{font-size:.9rem;background:var(--hint-soft);color:var(--hint);padding:10px 12px;border-radius:8px}
+.own{font-size:.9rem;background:var(--accent-soft);padding:10px 12px;border-radius:8px}
+.err{font-size:.88rem;color:var(--muted);border-left:3px solid var(--line);padding:4px 0 4px 10px}
+.key{border-left:4px solid var(--accent);padding:8px 12px;background:var(--accent-soft);border-radius:0 8px 8px 0}
+.steps{counter-reset:st;list-style:none;padding-left:0!important}
+.steps>li{counter-increment:st;position:relative;padding-left:2.1em}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:1.55em;height:1.55em;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.85rem;display:grid;place-items:center}
+.sym{font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sym b{display:block;margin-bottom:4px}
+
+/* მათემატიკა */
+.formula,.m{font-family:var(--math)}
+.m{font-size:1.06em;white-space:nowrap}
+.formula{font-size:1.28rem;line-height:1.6;background:var(--accent-soft);padding:12px 16px;border-radius:10px;overflow-x:auto;max-width:100%}
+.formula b,.formula .t{font-family:var(--sans);font-size:1rem;font-weight:500}
+.frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.25;margin:0 .12em;font-size:.95em}
+.frac>.n{padding:0 .25em .05em;border-bottom:1.3px solid currentColor}
+.frac>.d{padding:.05em .25em 0}
+.frac .frac{font-size:.92em}
+.bar{text-decoration:overline;text-decoration-thickness:1.3px;text-underline-offset:0}
+/* ფესვი: ნიშანიც და ზედა ხაზიც ერთ SVG-შია დახატული, ერთნაირი სისქით, ამიტომ ერთ მთლიან ნიშნად იკითხება.
+   ნიშანი ფესქვეშა გამოსახულების მთელ სიმაღლეზე იჭიმება და შრიფტზე არ არის დამოკიდებული. ფესვი ტექსტის ხაზზე დგას (baseline). */
+.rad{display:inline-block;position:relative;white-space:nowrap;padding-left:.58em;line-height:1;vertical-align:baseline}
+.rad>.rsign{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;pointer-events:none}
+.rad>.rsign .rd{stroke-width:2.1px}
+.rad>.rr{display:inline-block;padding:calc(.12em + 1.5px) .1em 0 .05em}
+.rad.tall{padding-left:.78em}
+.frac>.d .rad{margin-top:.2em}
+.formula .eq{display:inline-block;white-space:nowrap;margin:6px 26px 6px 0;vertical-align:middle}
+.nary{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .1em}
+.nary .op{font-size:1.45em;line-height:1}
+.nary .lo,.nary .up{font-size:.62em}
+.card p,.card li,.q,.opt span:last-child,.formula{font-variant-numeric:tabular-nums}
+sub,sup{line-height:0}
+
+/* ცხრილები */
+.tbl-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+.ft{border-collapse:collapse;width:100%;font-size:.95rem;font-variant-numeric:tabular-nums}
+.ft caption{caption-side:top;text-align:left;padding:10px 12px;font-size:.85rem;color:var(--muted)}
+.ft th,.ft td{padding:7px 10px;text-align:center;border-top:1px solid var(--line)}
+.ft thead th{background:var(--accent-soft);font-weight:700;border-top:0}
+.ft tbody th,.ft tfoot th{text-align:left;font-weight:700}
+.ft small{display:block;font-weight:400;color:var(--muted);font-size:.74rem;line-height:1.3}
+.ft td.t,.ft tfoot td{font-weight:700;background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
+.ft tfoot th,.ft tfoot td{border-top:2px solid var(--line)}
+.ft td{white-space:nowrap}
+.ft.wrap td{white-space:normal}
+.ft.left th,.ft.left td{text-align:left}
+.ft td.hl{background:var(--hint-soft);color:var(--hint);font-weight:700}
+.ft.z{font-size:.84rem}
+.ft.z th,.ft.z td{padding:4px 6px}
+@media (max-width:480px){.ft{font-size:.86rem}.ft th,.ft td{padding:6px 6px}.ft caption{padding:8px 8px}}
+.refbox{display:flex;flex-direction:column;gap:6px}
+.refbox .lab{font-size:.78rem;color:var(--muted);letter-spacing:.04em}
+details.fold{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+details.fold>summary{cursor:pointer;font-weight:500;color:var(--accent);min-height:32px;display:flex;align-items:center}
+details.fold[open]>summary{margin-bottom:8px}
+.stmt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--accent-soft) 35%,transparent);display:flex;flex-direction:column;gap:8px}
+
+/* დიაგრამები */
+.fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.fig svg{width:100%;height:auto;display:block;max-width:560px}
+.fig figcaption{font-size:.82rem;color:var(--muted);line-height:1.4}
+.vrow{display:flex;flex-wrap:wrap;gap:14px}
+.vfig{margin:0;display:flex;flex-direction:column;gap:6px;flex:1 1 220px;max-width:300px}
+.venn{width:100%;height:auto;display:block}
+.venn .u{fill:none;stroke:var(--line);stroke-width:1.5}
+.venn .ol{fill:none;stroke:var(--ink);stroke-width:1.6}
+.venn .hl{fill:var(--accent);fill-opacity:.4}
+.venn .cut{fill:var(--surface)}
+.venn text{fill:var(--ink);font-family:var(--math);font-size:15px}
+.venn .om{fill:var(--muted);font-size:14px}
+.venn .ov{text-decoration:overline}
+.vfig figcaption{font-size:.82rem;color:var(--muted);line-height:1.4}
+.plot .axis{stroke:var(--muted);stroke-width:1.2;fill:none}
+.plot .grid{stroke:var(--line);stroke-width:1}
+.plot .curve{fill:none;stroke:var(--curve);stroke-width:2.2}
+.plot .curve2{fill:none;stroke:var(--hint);stroke-width:2.2}
+.plot .curve3{fill:none;stroke:var(--ok);stroke-width:2.2}
+.plot .curve4{fill:none;stroke:var(--bad);stroke-width:2.2;stroke-dasharray:6 4}
+.plot .area{fill:var(--shade);fill-opacity:.3}
+.plot .pt{fill:var(--accent)}
+.plot .line{stroke:var(--bad);stroke-width:2}
+.plot .tick{stroke:var(--muted);stroke-width:1}
+.plot text{fill:var(--ink);font-family:var(--math);font-size:13px}
+.plot text.s{fill:var(--muted);font-size:12px}
+.plot text.sans{font-family:var(--sans);font-size:12px}
+
+/* არჩევანი */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;text-align:left;width:100%;min-height:48px;padding:10px 12px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.opt .mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);color:var(--muted)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .mk{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.85}
+.opt.bad .mk{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-width:56px;min-height:48px;padding:8px 16px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:500;font-size:1rem}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.chip.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+.chip:disabled{cursor:default}
+
+/* რიცხვითი პასუხი */
+.numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.numrow input,.fields input{flex:1 1 160px;max-width:260px;min-height:48px;padding:8px 14px;font:inherit;font-size:1.1rem;font-family:var(--math);color:var(--ink);
+  background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
+.numrow input:disabled,.fields input:disabled{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+.fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;max-width:520px}
+.fields label{font-family:var(--math);font-size:1.1rem;text-align:right;white-space:nowrap}
+.fields input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fmt-hint{font-size:.8rem;color:var(--muted)}
+textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;resize:vertical}
+.model{border:1px solid var(--ok);background:var(--ok-soft);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.model>.lab{font-weight:700;color:var(--ok)}
+.rate{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ღილაკები და უკუკავშირი */
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
+.actions .sp{flex:1}
+.btn{min-height:46px;padding:9px 20px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+/* hover მხოლოდ მაუსიან მოწყობილობებზე: სენსორულ ეკრანზე „მიწებებული“ ფერი არ რჩება */
+@media (hover:hover){
+  .toolbtn:hover{border-color:var(--accent)}
+  .li:hover{background:var(--surface)}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+  .chip:hover:not(:disabled){border-color:var(--accent)}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary:hover{filter:brightness(1.08)}
+}
+.btn.link{border-color:transparent;background:transparent;color:var(--accent);padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.fb{padding:12px 14px;border-radius:10px;font-weight:500}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.info{background:var(--accent-soft);color:var(--ink)}
+.hintbox{background:var(--hint-soft);color:var(--hint);padding:12px 14px;border-radius:10px}
+.sol{padding:12px 14px;border:1px dashed var(--line);border-radius:10px;max-width:72ch;line-height:1.9}
+.sol>b:first-child{color:var(--accent);display:block;margin-bottom:4px;line-height:1.65}
+.sol .tbl-wrap,.sol p,.sol .formula{margin:8px 0}
+.score{font-size:1.05rem}
+.score b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.recap ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+/* ფსიქოლოგია: გვერდის მითითება, მაგალითი, ტერმინების სია */
+.pg{color:var(--muted);font-size:.82em;white-space:nowrap}
+.ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--accent-soft) 35%,transparent)}
+.ex>b:first-child{display:block;color:var(--accent);margin-bottom:2px}
+.pl{display:block;width:100%;min-height:34px;padding:5px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.92rem;line-height:1.35;text-align:left;cursor:pointer}
+.pl:hover{text-decoration:underline}
+.pl b{font-variant-numeric:tabular-nums;margin-right:4px}
+.pls{display:flex;flex-wrap:wrap;gap:6px}
+.pl.n{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:44px;min-height:36px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+.plsub{display:block;margin-top:8px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.plsub:first-child{margin-top:0}
+#panelBody .ft th,#panelBody .ft td{vertical-align:top}
+.gl{display:flex;flex-direction:column;gap:0}
+.gl h3{font-size:1.02rem;margin:14px 0 4px;color:var(--accent)}
+.gl .row{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:4px 14px;border-top:1px solid var(--line);padding:8px 0}
+.gl .row>b{font-weight:700}
+.gl .row .pg{display:block;margin-top:2px}
+@media (max-width:560px){.gl .row{grid-template-columns:minmax(0,1fr)}}
+/* ტექსტური ცხრილი ვიწრო ეკრანზე: სტრიქონი ბარათად, უჯრას თავისი სვეტის სახელი აწერია */
+@media (max-width:560px){
+.ft.wrap thead{display:none}
+.ft.wrap tr{display:block;border-top:1px solid var(--line);padding:6px 0}
+.ft.wrap tbody tr:first-child{border-top:0}
+.ft.wrap td,.ft.wrap tbody th{display:block;border-top:0;padding:3px 10px}
+.ft.wrap tr>:first-child{font-weight:700}
+.ft.wrap [data-h]::before{content:attr(data-h);display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+}
+
+/* ცნობარის პანელი */
+.panel{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 12px 16px;z-index:50}
+.panel .box{background:var(--surface);color:var(--ink);border-radius:14px;max-width:880px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:18px 18px 22px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.panel .bar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:var(--surface);padding:6px 0;z-index:1}
+.panel h2{font-size:1.2rem}
+.panel .tabs{display:flex;gap:8px;flex-wrap:wrap}
+.panel .tab.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.fs{display:flex;flex-direction:column;gap:10px}
+.fs h3{font-size:1.02rem;margin-top:8px}
+.fs .row{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);gap:6px 14px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.fs .row>span:first-child{font-size:.92rem;color:var(--muted)}
+.fs .row>span:last-child{font-family:var(--math);font-size:1.12rem;overflow-x:auto}
+@media (max-width:560px){.fs .row{grid-template-columns:minmax(0,1fr)}}
+
+/* ───── ტელეფონი და პლანშეტი ───── */
+.ft.z th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+.ft.z thead th:first-child{background:var(--accent-soft)}
+.inwrap{display:flex;gap:8px;align-items:center;min-width:0}
+.inwrap input{flex:1 1 auto;min-width:0}
+.sign{display:none;min-width:48px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-family:var(--math);font-size:1.25rem;cursor:pointer;align-items:center;justify-content:center;flex:none}
+.bbar{display:none}
+@media (pointer:coarse){
+  .dot{width:32px;height:32px}
+  .dots{gap:0}
+  .sign{display:inline-flex}
+}
+@media (max-width:899px){
+  .nav.open .navlist{max-height:min(62vh,560px);max-height:min(62dvh,560px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg)}
+  .bbar{display:flex;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06);
+    padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+  .bbar button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 3px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--accent);font-weight:500;font-size:clamp(.68rem,3.3vw,.9rem);white-space:nowrap;overflow:hidden;cursor:pointer}
+  body.typing .bbar{display:none}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .tools{display:none}
+}
+@media (max-width:600px){
+  .top h1{font-size:1.45rem}
+  .lhead h2{font-size:1.25rem}
+  .q{font-size:1.04rem}
+  .formula{font-size:1.12rem;padding:10px 12px}
+  .plot text{font-size:19px}
+  .plot text.s,.plot text.sans{font-size:17px}
+  .panel{padding:8px}
+  .panel .box{padding:12px 12px 18px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+  .actions .btn{flex:1 1 auto}
+  .actions .btn.link{flex:0 0 auto}
+}
+@media (max-width:480px){
+  .fields{grid-template-columns:minmax(0,1fr);gap:2px}
+  .fields label{text-align:left;white-space:normal;margin-top:8px}
+  .numrow input,.fields input{max-width:none}
+  .numrow .btn.primary{width:100%}
+}
+.numrow .inwrap{flex:1 1 220px;max-width:340px}
+@media (max-width:480px){.numrow .inwrap{max-width:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>ფსიქოლოგიის საფუძვლები 1: ნაბიჯ-ნაბიჯ</h1>
+      <p class="sub">II შუალედურის მასალა: ახსნები, ქვიზები და საცდელი ტესტები. წყაროები: გერიგი და ზიმბარდო, „ფსიქოლოგია და ცხოვრება“; იმედაძე, „ფსიქოლოგია“.</p>
+    </div>
+    <div class="tools">
+      <button class="toolbtn" data-act="panel" data-tab="t">ტერმინები</button>
+      <button class="toolbtn" data-act="panel" data-tab="s">სილაბუსი</button>
+    </div>
+    <div class="overall"><div class="meter" role="progressbar" aria-label="საერთო პროგრესი" aria-valuemin="0" aria-valuemax="100" id="meter"><i id="meterFill"></i></div><span id="meterTxt"></span></div>
+  </header>
+  <div class="layout">
+    <nav class="nav" id="nav" aria-label="გაკვეთილები">
+      <button class="navbtn" id="navBtn" aria-expanded="false" aria-controls="navList"><span id="navCur"></span>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ol class="navlist" id="navList"></ol>
+    </nav>
+    <main id="main"></main>
+  </div>
+</div>
+<div class="bbar" role="toolbar" aria-label="სწრაფი ღილაკები">
+  <button data-act="navtop">გაკვეთილები</button>
+  <button data-act="panel" data-tab="t">ტერმინები</button>
+  <button data-act="panel" data-tab="s">სილაბუსი</button>
+</div>
+<div class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="box">
+    <div class="bar-top">
+      <div class="tabs"><button class="toolbtn tab" data-act="tab" data-tab="t">ტერმინები</button><button class="toolbtn tab" data-act="tab" data-tab="s">სილაბუსი</button></div>
+      <button class="toolbtn" data-act="close" aria-label="დახურვა">✕ დახურვა</button>
+    </div>
+    <h2 id="panelTitle"></h2>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<script>
+/*__DATA__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var LS = 'psy-found1-v1';
+  function fresh() { return { ans: {}, last: 0, open: {} }; }
+  var S;
+  try { S = JSON.parse(localStorage.getItem(LS)); } catch (e) { S = null; }
+  if (!S || typeof S !== 'object' || !S.ans) S = fresh();
+  if (!S.open) S.open = {};
+  function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+
+  var $main = document.getElementById('main');
+  var $nav = document.getElementById('nav');
+  var MARK = ['ა', 'ბ', 'გ', 'დ', 'ე', 'ვ'];
+
+  /* ───── ფორმულების ჩაწერა: [[მრიცხველი|მნიშვნელი]], √{ფესქვეშა}, ~x~ (ზედა ხაზი), SUM{ქვედა}{ზედა} ───── */
+  function closeAt(s, i, open, close) {
+    var depth = 1;
+    while (i < s.length) {
+      if (s.substr(i, open.length) === open) { depth++; i += open.length; continue; }
+      if (s.substr(i, close.length) === close) { depth--; if (depth === 0) return i; i += close.length; continue; }
+      i++;
+    }
+    return -1;
+  }
+  function splitTop(s) {
+    var depth = 0, i = 0;
+    while (i < s.length) {
+      if (s.substr(i, 2) === '[[') { depth++; i += 2; continue; }
+      if (s.substr(i, 2) === ']]') { depth--; i += 2; continue; }
+      if (s[i] === '{') depth++;
+      else if (s[i] === '}') depth--;
+      else if (s[i] === '|' && depth === 0) return [s.slice(0, i), s.slice(i + 1)];
+      i++;
+    }
+    return [s, ''];
+  }
+  function math(s) {
+    var out = '', i = 0, e, p;
+    while (i < s.length) {
+      if (s.substr(i, 2) === '[[') {
+        e = closeAt(s, i + 2, '[[', ']]');
+        if (e < 0) { out += s.slice(i); break; }
+        p = splitTop(s.slice(i + 2, e));
+        out += '<span class="frac"><span class="n">' + math(p[0]) + '</span><span class="d">' + math(p[1]) + '</span></span>';
+        i = e + 2; continue;
+      }
+      if (s[i] === '√' && s[i + 1] === '{') {
+        e = closeAt(s, i + 2, '{', '}');
+        if (e < 0) { out += s.slice(i); break; }
+        var inner = math(s.slice(i + 2, e));
+        var tall = /class="(nary|frac)"/.test(inner), w = tall ? 0.82 : 0.62;
+        var ex = function (k) { return (w * k).toFixed(3) + 'em'; };
+        out += '<span class="rad' + (tall ? ' tall' : '') + '"><svg class="rsign" aria-hidden="true" focusable="false">' +
+          '<line x1="' + ex(0.04) + '" y1="57%" x2="' + ex(0.27) + '" y2="51%"/>' +
+          '<line class="rd" x1="' + ex(0.27) + '" y1="51%" x2="' + ex(0.54) + '" y2="97%"/>' +
+          '<line x1="' + ex(0.54) + '" y1="97%" x2="' + ex(1) + '" y2="0.75px"/>' +
+          '<line x1="' + ex(1) + '" y1="0.75px" x2="100%" y2="0.75px"/></svg>' +
+          '<span class="rr">' + inner + '</span></span>';
+        i = e + 1; continue;
+      }
+      if (s.substr(i, 4) === 'SUM{') {
+        e = closeAt(s, i + 4, '{', '}');
+        var lo = s.slice(i + 4, e), up = '';
+        var j = e + 1;
+        if (s[j] === '{') { var e2 = closeAt(s, j + 1, '{', '}'); up = s.slice(j + 1, e2); j = e2 + 1; }
+        out += '<span class="nary"><span class="up">' + math(up) + '</span><span class="op">∑</span><span class="lo">' + math(lo) + '</span></span>';
+        i = j; continue;
+      }
+      out += s[i]; i++;
+    }
+    return out;
+  }
+  function fmt(s) {
+    if (s === undefined || s === null) return '';
+    return math(String(s).replace(/~([^~<>]+)~/g, '<span class="bar">$1</span>'));
+  }
+
+  function sid(li, si) { return LESSONS[li].id + '.' + si; }
+  function done(li, si) { var a = S.ans[sid(li, si)]; return !!(a && a.ok); }
+  function furthest(li) {
+    var n = LESSONS[li].steps.length;
+    for (var i = 0; i < n; i++) if (!done(li, i)) return i;
+    return n;
+  }
+  function isEx(st) { return st.t !== 'learn'; }
+  function fmtNum(a) {
+    var v = Number(a), s = Math.abs(v) < 0.001 && v !== 0 ? String(Number(v.toPrecision(3))) : String(Number(v.toFixed(4)));
+    return s.replace('-', '−');
+  }
+
+  var V = { li: 0, si: 0, picks: [], wrong: [], tries: 0, hint: false, fb: null, input: '', inputs: [], bad: [], shown: false };
+  function go(li, si, noScroll) {
+    V = { li: li, si: si, picks: [], wrong: [], tries: 0, hint: false, fb: null, input: '', inputs: [], bad: [], shown: false };
+    S.last = li; save();
+    $nav.classList.remove('open');
+    document.getElementById('navBtn').setAttribute('aria-expanded', 'false');
+    render();
+    if (!noScroll) {
+      var h = document.querySelector('.lhead');
+      if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  /* ───── დახატვა ───── */
+  function lessonNo(li) { return LESSONS[li].no || String(li + 1); }
+  function renderNav() {
+    var out = '', totalEx = 0, doneEx = 0, part = null;
+    LESSONS.forEach(function (L, li) {
+      var ex = 0, d = 0;
+      L.steps.forEach(function (st, si) { if (isEx(st)) { ex++; if (done(li, si)) d++; } });
+      totalEx += ex; doneEx += d;
+      if (L.part !== part) { part = L.part; out += '<li class="part">' + part + '</li>'; }
+      var all = ex > 0 && d === ex;
+      out += '<li><button class="li' + (li === V.li ? ' cur' : '') + (all ? ' done' : '') + '" data-act="lesson" data-li="' + li + '">' +
+        '<span class="n">' + (all ? '✓' : (L.test ? '★' : lessonNo(li))) + '</span><span class="t">' + L.title + '</span><span class="c">' + (ex ? d + '/' + ex : '') + '</span></button></li>';
+    });
+    document.getElementById('navList').innerHTML = out;
+    document.getElementById('navCur').innerHTML = '<b>' + (LESSONS[V.li].test ? 'ტესტი' : 'გაკვეთილი ' + lessonNo(V.li)) + '</b> · ' + LESSONS[V.li].title;
+    var pct = totalEx ? Math.round(doneEx / totalEx * 100) : 0;
+    document.getElementById('meterFill').style.width = pct + '%';
+    document.getElementById('meter').setAttribute('aria-valuenow', pct);
+    document.getElementById('meterTxt').textContent = doneEx + ' / ' + totalEx + ' კითხვა';
+  }
+
+  function dots(L) {
+    var f = furthest(V.li), out = '<div class="dots">';
+    L.steps.forEach(function (st, i) {
+      var cls = 'dot' + (done(V.li, i) ? ' done' : '') + (i === V.si ? ' cur' : '');
+      out += '<button class="' + cls + '" data-act="go" data-si="' + i + '" aria-label="ნაბიჯი ' + (i + 1) + '"' + (i > f ? ' disabled' : '') + '></button>';
+    });
+    return out + '</div>';
+  }
+
+  function refHTML(key) {
+    if (!key || !REFS[key]) return '';
+    var R = REFS[key];
+    if (typeof R === 'string') R = { lab: 'ცხრილი ამოცანისთვის', html: R };
+    if (R.fold) return '<details class="fold"><summary>' + R.lab + '</summary>' + fmt(R.html) + '</details>';
+    return '<div class="refbox"><div class="lab">' + R.lab + '</div>' + fmt(R.html) + '</div>';
+  }
+  function refsFor(st, L, learnStep) {
+    var keys = [];
+    if (st.ref) keys = keys.concat(st.ref);
+    if (!learnStep && L.ref) keys = [].concat(L.ref).concat(keys);
+    var seen = {}, out = '';
+    keys.forEach(function (k) { if (!seen[k]) { seen[k] = 1; out += refHTML(k); } });
+    return out;
+  }
+
+  function renderMain() {
+    var L = LESSONS[V.li], n = L.steps.length;
+    var head = '<div class="lhead"><div class="lnum">' + L.part + ' · ' + (L.test ? 'ტესტი' : 'გაკვეთილი ' + lessonNo(V.li)) + ' · ' +
+      (V.si < n ? 'ნაბიჯი ' + (V.si + 1) + ' / ' + n : 'შეჯამება') + '</div><h2>' + L.title + '</h2>' + dots(L) + '</div>';
+    $main.innerHTML = head + (V.si >= n ? recapHTML(L) : stepHTML(L, V.si));
+  }
+
+  function backBtn(i) { return i > 0 ? '<button class="btn" data-act="back">← უკან</button>' : ''; }
+  function answerText(st) {
+    if (st.t === 'mc') return fmt(st.opts[st.a]);
+    if (st.t === 'multi') return st.a.map(function (k) { return fmt(st.opts[k]); }).join(', ');
+    if (st.t === 'nums') return st.fields.map(function (f) { return fmt(f.lab) + ' ' + fmt(f.at || fmtNum(f.a)); }).join('; ');
+    return fmt(st.at || fmtNum(st.a));
+  }
+
+  function stepHTML(L, i) {
+    var st = L.steps[i], a = S.ans[sid(V.li, i)], dn = !!(a && a.ok);
+    var srcAll = st.src ? '<div class="src">წყარო: ' + st.src + '</div>' : '';
+    /* in a test the page number would give the topic away: show it only after the answer */
+    var src = L.test && !dn ? '' : srcAll;
+    if (st.t === 'learn') {
+      return '<article class="card"><div class="eyebrow">' + (st.eyebrow || 'ახსნა') + '</div><h3>' + fmt(st.title) + '</h3>' + src +
+        '<div class="body">' + fmt(st.html) + '</div>' + refsFor(st, L, true) +
+        '<div class="actions">' + backBtn(i) + '<span class="sp"></span><button class="btn primary" data-act="next">' + (dn ? 'შემდეგი' : 'გავიგე, შემდეგი') + ' →</button></div></article>';
+    }
+    if (st.t === 'open') return openHTML(L, st, i, a, dn, srcAll);
+    var body = '', fb = '', extra = '';
+    if (st.t === 'mc') {
+      body = '<div class="opts">' + st.opts.map(function (o, k) {
+        var cls = 'opt', dis = '';
+        if (dn && k === st.a) cls += ' ok';
+        else if (V.wrong.indexOf(k) >= 0) { cls += ' bad'; dis = ' disabled'; }
+        if (dn) dis = ' disabled';
+        return '<button class="' + cls + '" data-act="pick" data-i="' + k + '"' + dis + '><span class="mk">' + MARK[k] + '</span><span>' + fmt(o) + '</span></button>';
+      }).join('') + '</div>';
+    } else if (st.t === 'multi') {
+      body = '<div class="chips">' + st.opts.map(function (o, k) {
+        var on = V.picks.indexOf(k) >= 0, cls = 'chip';
+        if (dn) { if (st.a.indexOf(k) >= 0) cls += ' ok'; } else if (on) cls += ' sel';
+        return '<button class="' + cls + '" data-act="tog" data-i="' + k + '" aria-pressed="' + (dn ? (st.a.indexOf(k) >= 0) : on) + '"' + (dn ? ' disabled' : '') + '>' + fmt(o) + '</button>';
+      }).join('') + '</div>' +
+        (dn ? '' : '<div class="actions"><button class="btn primary" data-act="check">შემოწმება</button></div><div class="fmt-hint">' + (st.hintFmt || 'შეიძლება რამდენიმე პასუხი იყოს სწორი: მონიშნე ყველა სწორი პასუხი.') + '</div>');
+    } else if (st.t === 'nums') {
+      var kinds = st.fields.map(function (f) { return numKind(f, f.a, st.q + ' ' + f.lab); });
+      body = '<div class="fields">' + st.fields.map(function (f, k) {
+        var val = dn ? fmtNum(f.a) : (V.inputs[k] || '');
+        var bad = !dn && V.bad.indexOf(k) >= 0 ? ' wrong' : '';
+        return '<label for="f' + k + '">' + fmt(f.lab) + '</label><span class="inwrap"><input id="f' + k + '" class="fin' + bad + '" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
+          String(val).replace(/"/g, '&quot;') + '"' + (dn ? ' disabled' : ' placeholder="' + KIND_PH[kinds[k]] + '"') + '>' +
+          (dn ? '' : '<button type="button" class="sign" data-act="sign" data-for="f' + k + '" aria-label="ნიშნის შეცვლა (მინუსი)">±</button>') + '</span>';
+      }).join('') + '</div>' +
+        (dn ? '' : '<div class="actions"><button class="btn primary" data-act="check">შემოწმება</button></div><div class="fmt-hint">' + (st.hintFmt || fieldsHint(kinds)) + '</div>');
+    } else {
+      var kind = numKind(st, st.a, st.q);
+      var val = dn ? fmtNum(st.a) : V.input;
+      body = '<div class="numrow"><span class="inwrap"><input id="ans" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + String(val).replace(/"/g, '&quot;') + '"' +
+        (dn ? ' disabled' : '') + ' placeholder="' + KIND_PH[kind] + '" aria-label="პასუხი">' +
+        (dn ? '' : '<button type="button" class="sign" data-act="sign" data-for="ans" aria-label="ნიშნის შეცვლა (მინუსი)">±</button>') + '</span>' +
+        (dn ? '' : '<button class="btn primary" data-act="check">შემოწმება</button>') + '</div>' +
+        (dn ? '' : '<div class="fmt-hint">' + (st.hintFmt || KIND_HINT[kind]) + '</div>');
+    }
+    if (dn) {
+      if (a.miss) fb = '<div class="fb bad" role="status">✗ არასწორია. სწორი პასუხი: ' + answerText(st) + '</div>';
+      else if (a.shown) fb = '<div class="fb info" role="status">პასუხი: ' + answerText(st) + '</div>';
+      else fb = '<div class="fb ok" role="status">✓ სწორია' + ((st.t === 'num' || st.t === 'nums') ? ': ' + answerText(st) : '') + '</div>';
+      if (st.sol) fb += '<div class="sol"><b>ამოხსნა</b>' + fmt(st.sol) + '</div>';
+    } else {
+      if (V.fb) fb = '<div class="fb bad" role="status">✗ ' + fmt(V.fb) + '</div>';
+      if (V.hint && st.hint && !L.test) extra += '<div class="hintbox"><b>მინიშნება.</b> ' + fmt(st.hint) + '</div>';
+    }
+    var act = '';
+    if (dn) {
+      act = '<div class="actions">' + backBtn(i) + '<span class="sp"></span><button class="btn primary" data-act="next">' + (i === L.steps.length - 1 ? 'შეჯამება' : 'შემდეგი') + ' →</button></div>';
+    } else if (!L.test) {
+      act = '<div class="actions">' + backBtn(i) +
+        (st.hint ? '<button class="btn link" data-act="hint">' + (V.hint ? 'დამალე მინიშნება' : 'მინიშნება') + '</button>' : '') +
+        (V.tries >= 2 ? '<button class="btn link" data-act="show">პასუხის ჩვენება</button>' : '') + '</div>';
+    } else {
+      act = '<div class="actions">' + backBtn(i) + '</div>';
+    }
+    return '<article class="card"><div class="eyebrow">' + (L.test ? 'ტესტი' : (st.eyebrow || 'ქვიზი')) + '</div>' + src + refsFor(st, L, false) +
+      '<div class="q">' + fmt(st.q) + '</div>' + body + extra + fb + act + '</article>';
+  }
+
+  function openHTML(L, st, i, a, dn, src) {
+    var id = sid(V.li, i);
+    var draft = S.open[id] || '';
+    var showModel = dn || V.shown;
+    if (L.test && !showModel) src = '';
+    var out = '<article class="card"><div class="eyebrow">' + (st.eyebrow || 'ღია კითხვა') + '</div>' + src + refsFor(st, L, false) +
+      '<div class="q">' + fmt(st.q) + '</div>' +
+      '<p class="fmt-hint">ჯერ პასუხი შენით ჩამოაყალიბე: დაწერე აქ ან ფურცელზე. შემდეგ ნიმუშს შეადარე.</p>' +
+      '<textarea class="own-ans" id="own" aria-label="ჩემი პასუხი" placeholder="ჩემი პასუხი…">' + draft.replace(/</g, '&lt;') + '</textarea>';
+    if (!showModel) {
+      out += '<div class="actions">' + backBtn(i) + '<span class="sp"></span><button class="btn primary" data-act="model">ნიმუშის ნახვა</button></div>';
+    } else {
+      out += '<div class="model"><div class="lab">ნიმუში</div><div class="body">' + fmt(st.model) + '</div></div>';
+      if (!dn) {
+        out += '<p>როგორ გამოგივიდა?</p>' +
+          (L.test && st.pts ? '<p class="fmt-hint">შეაფასე ნიმუშთან შედარებით: ვიცოდი – ' + st.pts + ' ქულა, ნაწილობრივ – ' + String(st.pts / 2).replace('.', ',') + ' ქულა, ვერ გავიხსენე – 0 ქულა.</p>' : '') +
+          '<div class="rate">' +
+          '<button class="btn" data-act="rate" data-r="2">ვიცოდი</button>' +
+          '<button class="btn" data-act="rate" data-r="1">ნაწილობრივ</button>' +
+          '<button class="btn" data-act="rate" data-r="0">ვერ გავიხსენე</button></div>' +
+          '<div class="actions">' + backBtn(i) + '</div>';
+      } else {
+        var lab = (a.r === 2 ? 'შეფასება: ვიცოდი' : a.r === 1 ? 'შეფასება: ნაწილობრივ' : 'შეფასება: ვერ გავიხსენე') +
+          (L.test && st.pts ? ' (' + String(st.pts * a.r / 2).replace('.', ',') + ' ქულა)' : '');
+        out += '<div class="fb ' + (a.r === 2 ? 'ok' : 'info') + '" role="status">' + lab + (a.r === 2 ? '' : '. ეს საკითხი რამდენიმე დღეში გაიმეორე.') + '</div>' +
+          '<div class="actions">' + backBtn(i) + '<button class="btn link" data-act="rerate">შეფასების შეცვლა</button><span class="sp"></span><button class="btn primary" data-act="next">' + (i === L.steps.length - 1 ? 'შეჯამება' : 'შემდეგი') + ' →</button></div>';
+      }
+    }
+    return out + '</article>';
+  }
+
+  function recapHTML(L) {
+    var ex = 0, first = 0, pts = 0, got = 0;
+    L.steps.forEach(function (st, si) {
+      if (!isEx(st)) return; ex++;
+      var a = S.ans[sid(V.li, si)], p = st.pts || 1;
+      pts += p;
+      if (a && a.first) first++;
+      /* ტესტის ქულა: ღია კითხვაზე თვითშეფასება (0, ნახევარი, სრული), დანარჩენზე პირველი ცდა */
+      if (a) got += st.t === 'open' ? p * (a.r || 0) / 2 : (a.first ? p : 0);
+    });
+    var nextLi = V.li + 1 < LESSONS.length ? V.li + 1 : -1;
+    var msg = '';
+    if (L.test && ex) {
+      var r = got / pts;
+      msg = r >= 0.85 ? 'შესანიშნავი შედეგია. თემა კარგად გაქვს აღებული.' : r >= 0.6 ? 'კარგი შედეგია. დაუბრუნდი გაკვეთილებს, სადაც შეგეშალა.' : 'გაიმეორე ამ ნაწილის გაკვეთილები და ტესტი თავიდან სცადე.';
+    }
+    return '<article class="card recap"><div class="eyebrow">' + (L.test ? 'შედეგი' : 'დაიმახსოვრე') + '</div>' +
+      '<div class="body">' + fmt(L.recap || '') + '</div>' +
+      (ex ? '<div class="score">' + (L.test ? 'ქულა: <b>' + String(got).replace('.', ',') + ' / ' + pts : 'პირველივე ცდაზე სწორი: <b>' + first + ' / ' + ex) + '</b></div>' : '') +
+      (msg ? '<p>' + msg + '</p>' : '') +
+      '<div class="actions"><button class="btn" data-act="back">← უკან</button><button class="btn" data-act="reset">თავიდან გავიარო</button><span class="sp"></span>' +
+      (nextLi >= 0 ? '<button class="btn primary" data-act="lesson" data-li="' + nextLi + '">' + (LESSONS[nextLi].test ? 'ტესტზე გადასვლა' : 'შემდეგი გაკვეთილი') + ' →</button>' : '') +
+      '</div></article>';
+  }
+
+  function render() { renderNav(); renderMain(); }
+
+  /* ───── პასუხების შემოწმება ───── */
+  /* dec: რამდენი ათწილადი ნიშანი ჩაწერა მომხმარებელმა (წილადისთვის Infinity) */
+  function parseNum(str) {
+    var s = String(str).trim().replace(/\s+/g, '').replace(/,/g, '.').replace(/[−–]/g, '-');
+    var pct = false;
+    if (s.slice(-1) === '%') { pct = true; s = s.slice(0, -1); }
+    var m = s.match(/^(-?\d*\.?\d+(?:e[-+]?\d+)?)(?:\/(\d*\.?\d+))?$/i);
+    if (!m) return null;
+    var v = parseFloat(m[1]), dec = Infinity;
+    if (m[2] !== undefined) { var d = parseFloat(m[2]); if (d === 0) return null; v = v / d; }
+    else if (!/e/i.test(m[1])) { var dot = m[1].indexOf('.'); dec = dot < 0 ? 0 : m[1].length - dot - 1; }
+    return { v: v, pct: pct, dec: dec };
+  }
+  /* ველისთვის მომხმარებლის რიცხვი და მისი ათწილადი ნიშნები (პროცენტით ჩაწერილი ალბათობა 100-ზე იყოფა) */
+  function numUser(f, p) {
+    if (!f.pct && p.pct) return { v: p.v / 100, dec: p.dec + 2 };
+    return { v: p.v, dec: p.dec };
+  }
+  function numTol(f) { return f.int ? 0 : (f.tol !== undefined ? f.tol : 0.006); }
+  /* რამდენი ათწილადი ნიშანი მაინც სჭირდება დამრგვალებულ პასუხს */
+  function numDmin(f) { var A = Math.abs(f.a); return f.dmin !== undefined ? f.dmin : (A >= 100 ? 0 : A >= 10 ? 1 : 2); }
+  /* სწორია: ზუსტი პასუხი დაშვებული ცდომილებით, ან სწორად დამრგვალებული პასუხი */
+  function numOk(f, u) {
+    var a = f.a, diff = Math.abs(u.v - a);
+    if (f.int) return diff < 1e-9;
+    if (diff <= numTol(f) + 1e-9) return true;
+    if (!isFinite(u.dec) || u.dec < numDmin(f)) return false;
+    if (u.v === 0 && a !== 0) return false;
+    return diff <= 0.5 * Math.pow(10, -u.dec) + 1e-9;
+  }
+  /* მიახლოებით სწორია, მაგრამ ზედმეტად უხეშადაა დამრგვალებული */
+  function numCoarse(f, u) {
+    if (f.int || !isFinite(u.dec)) return false;
+    var diff = Math.abs(u.v - f.a);
+    return (u.dec < numDmin(f) || (u.v === 0 && f.a !== 0)) && diff <= 0.5 * Math.pow(10, -u.dec) + 1e-9;
+  }
+  var COARSE = 'მიახლოებით სწორია, მაგრამ დამრგვალება ზედმეტად უხეშია: ჩაწერე მეტი ათწილადი ნიშნით.';
+  /* პასუხის სახე: მთელი რიცხვი, პროცენტი თუ ნებისმიერი რიცხვი. ალბათობა 0 ან 1 მთელ რიცხვად არ ცხადდება. */
+  function numKind(f, a, q) {
+    if (f.pct) return 'pct';
+    if (f.int) return 'int';
+    if (Number.isInteger(a) && !((a === 0 || a === 1) && /ალბათობ|P\(|F\(/.test(String(q || '')))) return 'int';
+    return 'num';
+  }
+  var KIND_PH = { int: 'მთელი რიცხვი', pct: 'პროცენტი', num: 'რიცხვი' };
+  var ROUND_OK = 'დამრგვალებული პასუხიც მიიღება.';
+  var KIND_HINT = {
+    int: 'ჩაწერე მთელი რიცხვი.',
+    pct: 'ჩაწერე პროცენტების რიცხვი, % ნიშნის გარეშე. ' + ROUND_OK,
+    num: 'ჩაწერე რიცხვი. შეგიძლია წილადიც ჩაწერო (მაგალითად 3/8); ათწილადში მძიმეც მიიღება. ' + ROUND_OK
+  };
+  function fieldsHint(kinds) {
+    var hasNum = kinds.indexOf('num') >= 0, hasPct = kinds.indexOf('pct') >= 0;
+    if (!hasNum && !hasPct) return 'ყველა ველში მთელი რიცხვი ჩაწერე.';
+    return 'ჩაწერე რიცხვები. შეგიძლია წილადიც ჩაწერო (მაგალითად 3/8); ათწილადში მძიმეც მიიღება. ' + ROUND_OK +
+      (hasPct ? ' პროცენტები % ნიშნის გარეშე ჩაწერე.' : '');
+  }
+  function setEq(x, y) {
+    if (x.length !== y.length) return false;
+    return x.slice().sort().join() === y.slice().sort().join();
+  }
+
+  function finish(st, opts) {
+    var id = sid(V.li, V.si), prev = S.ans[id] || {};
+    S.ans[id] = {
+      ok: true,
+      first: prev.first !== undefined ? prev.first : (V.tries === 0 && !opts.shown && !opts.miss),
+      shown: !!opts.shown, miss: !!opts.miss
+    };
+    save(); V.fb = null; V.hint = false;
+  }
+  function wrongTry(st, msg) {
+    var L = LESSONS[V.li];
+    if (L.test) { finish(st, { miss: true }); return; }
+    V.tries++;
+    V.fb = msg;
+  }
+
+  function onPick(i) {
+    var st = LESSONS[V.li].steps[V.si];
+    if (i === st.a) { finish(st, {}); }
+    else {
+      V.wrong.push(i);
+      wrongTry(st, (st.why && st.why[i]) || 'ჯერ არა. სცადე სხვა ვარიანტი.');
+    }
+    render();
+  }
+  function onCheck() {
+    var L = LESSONS[V.li], st = L.steps[V.si];
+    if (st.t === 'num') {
+      var inp = document.getElementById('ans'); V.input = inp ? inp.value : '';
+      var p = parseNum(V.input);
+      if (!p) { V.fb = 'ჩაწერე რიცხვი.'; render(); focusInput(); return; }
+      var u = numUser(st, p);
+      if (numOk(st, u)) { finish(st, {}); render(); return; }
+      if (numCoarse(st, u)) { V.fb = COARSE; render(); focusInput(); return; }
+      var msg = 'ჯერ არა. სცადე ისევ.';
+      (st.traps || []).forEach(function (t) { if (Math.abs(u.v - t[0]) <= (t[2] !== undefined ? t[2] : Math.max(numTol(st), 0.006)) + 1e-9) msg = t[1]; });
+      wrongTry(st, msg);
+      render(); if (!L.test) focusInput();
+    } else if (st.t === 'nums') {
+      var els = document.querySelectorAll('.fin');
+      V.inputs = []; V.bad = [];
+      var empty = false, coarse = false;
+      Array.prototype.forEach.call(els, function (el, k) {
+        V.inputs[k] = el.value;
+        var f = st.fields[k], q = parseNum(el.value);
+        if (!q) { empty = true; V.bad.push(k); return; }
+        var u = numUser(f, q);
+        if (!numOk(f, u)) { V.bad.push(k); if (numCoarse(f, u)) coarse = true; }
+      });
+      if (!V.bad.length) { finish(st, {}); render(); return; }
+      if (empty) { V.fb = 'შეავსე ყველა ველი რიცხვით.'; render(); return; }
+      if (coarse) { V.fb = COARSE; render(); return; }
+      wrongTry(st, V.bad.length === 1 ? 'ერთი ველი ჯერ არასწორია (წითლად მონიშნული).' : V.bad.length + ' ველი ჯერ არასწორია (წითლად მონიშნული).');
+      render();
+    } else if (st.t === 'multi') {
+      if (setEq(V.picks, st.a)) { finish(st, {}); }
+      else {
+        wrongTry(st, V.tries >= 1 ? 'ჯერ არა. სწორ პასუხში ' + st.a.length + ' ვარიანტია.' : 'ჯერ არა. შეამოწმე: შესაძლოა ზედმეტი ან გამოტოვებული ვარიანტია.');
+      }
+      render();
+    }
+  }
+  function focusInput() { var el = document.getElementById('ans'); if (el && !el.disabled) { el.focus(); el.select(); } }
+
+  /* ───── ცნობარის პანელი ───── */
+  var $panel = document.getElementById('panel'), lastFocus = null;
+  function openPanel(tab) {
+    lastFocus = document.activeElement;
+    var key = tab === 's' ? 'plan' : 'terms';
+    document.getElementById('panelTitle').textContent = tab === 's' ? 'II შუალედურის საკითხები და სილაბუსი' : 'ტერმინები';
+    var R = REFS[key];
+    document.getElementById('panelBody').innerHTML = fmt(typeof R === 'string' ? R : R.html);
+    Array.prototype.forEach.call($panel.querySelectorAll('.tab'), function (b) { b.classList.toggle('sel', b.getAttribute('data-tab') === tab); });
+    $panel.hidden = false;
+    $panel.querySelector('[data-act="close"]').focus();
+  }
+  function closePanel() { $panel.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+  /* ───── მოვლენები ───── */
+  document.addEventListener('click', function (e) {
+    if (e.target === $panel) { closePanel(); return; }
+    var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    var act = b.getAttribute('data-act'), L = LESSONS[V.li];
+    if (act === 'panel' || act === 'tab') { openPanel(b.getAttribute('data-tab')); return; }
+    if (act === 'navtop') {
+      $nav.classList.add('open');
+      document.getElementById('navBtn').setAttribute('aria-expanded', 'true');
+      var curLi = document.querySelector('.li.cur');
+      window.scrollTo(0, Math.max(0, $nav.getBoundingClientRect().top + window.pageYOffset - 8));
+      if (curLi) curLi.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (act === 'close') { closePanel(); return; }
+    if (act === 'next') {
+      var cur = L.steps[V.si];
+      if (V.si < L.steps.length && cur.t === 'learn' && !done(V.li, V.si)) { S.ans[sid(V.li, V.si)] = { ok: true }; save(); }
+      go(V.li, V.si + 1);
+    } else if (act === 'back') { go(V.li, Math.max(0, Math.min(V.si, L.steps.length) - 1)); }
+    else if (act === 'go') { var si = +b.getAttribute('data-si'); if (si <= furthest(V.li)) go(V.li, si, true); }
+    else if (act === 'lesson') {
+      var li = +b.getAttribute('data-li');
+      if (!$panel.hidden) closePanel();
+      go(li, Math.min(furthest(li), LESSONS[li].steps.length));
+    }
+    else if (act === 'pick') onPick(+b.getAttribute('data-i'));
+    else if (act === 'tog') {
+      var k = +b.getAttribute('data-i'), ix = V.picks.indexOf(k);
+      if (ix >= 0) V.picks.splice(ix, 1); else V.picks.push(k);
+      V.fb = null; render();
+    }
+    else if (act === 'check') onCheck();
+    else if (act === 'sign') {
+      var el = document.getElementById(b.getAttribute('data-for'));
+      if (el && !el.disabled) {
+        var v = el.value.trim();
+        el.value = (v.charAt(0) === '-' || v.charAt(0) === '−') ? v.slice(1) : '−' + v;
+        el.focus();
+      }
+    }
+    else if (act === 'hint') {
+      V.hint = !V.hint;
+      var inp = document.getElementById('ans'); if (inp) V.input = inp.value;
+      Array.prototype.forEach.call(document.querySelectorAll('.fin'), function (el, kk) { V.inputs[kk] = el.value; });
+      render();
+    }
+    else if (act === 'show') { finish(L.steps[V.si], { shown: true }); render(); }
+    else if (act === 'model') { saveDraft(); V.shown = true; render(); }
+    else if (act === 'rate') {
+      saveDraft();
+      var r = +b.getAttribute('data-r'), id = sid(V.li, V.si), prev = S.ans[id] || {};
+      S.ans[id] = { ok: true, r: r, first: prev.first !== undefined ? prev.first : r === 2 };
+      save(); render();
+    }
+    else if (act === 'rerate') { delete S.ans[sid(V.li, V.si)]; save(); V.shown = true; render(); }
+    else if (act === 'reset') {
+      L.steps.forEach(function (s, i) { delete S.ans[sid(V.li, i)]; delete S.open[sid(V.li, i)]; }); save(); go(V.li, 0);
+    }
+  });
+  function saveDraft() {
+    var t = document.getElementById('own');
+    if (t) { S.open[sid(V.li, V.si)] = t.value; save(); }
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'own') { S.open[sid(V.li, V.si)] = e.target.value; save(); }
+  });
+  /* ტელეფონზე კლავიატურის გახსნისას მცურავი ღილაკები არ უნდა ფარავდეს ველს */
+  document.addEventListener('focusin', function (e) { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) document.body.classList.add('typing'); });
+  document.addEventListener('focusout', function () { document.body.classList.remove('typing'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$panel.hidden) { closePanel(); return; }
+    if (e.key === 'Enter' && e.target && (e.target.id === 'ans' || e.target.classList.contains('fin'))) { e.preventDefault(); onCheck(); }
+  });
+  document.getElementById('navBtn').addEventListener('click', function () {
+    var open = $nav.classList.toggle('open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  /* დაწყება: მისამართიდან (#გაკვეთილი.ნაბიჯი), სხვა შემთხვევაში ბოლო გაკვეთილზე, პირველ გაუვლელ ნაბიჯზე */
+  function fromHash() {
+    var m = /^#([A-Za-z0-9_]+)(?:\.(\d+))?$/.exec(location.hash || '');
+    if (!m) return false;
+    for (var k = 0; k < LESSONS.length; k++) {
+      if (LESSONS[k].id === m[1]) {
+        var si = m[2] ? Math.min(+m[2] - 1, LESSONS[k].steps.length) : Math.min(furthest(k), LESSONS[k].steps.length);
+        go(k, Math.max(0, si), true);
+        return true;
+      }
+    }
+    return false;
+  }
+  window.addEventListener('hashchange', fromHash);
+  if (!fromHash()) {
+    var start = (typeof S.last === 'number' && LESSONS[S.last]) ? S.last : 0;
+    go(start, furthest(start), true);
+  }
+})();
+</script>
+</body>
+</html>
