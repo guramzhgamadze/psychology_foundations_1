@@ -1,13 +1,12 @@
 // Build the site (../index.html) from engine.html + content/c*.js.
-// usage: node build.js [out.html] [--final]
+// usage: node build.js [out.html]
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
 const HERE = __dirname;
-/* shortcut: the final part (content/c3*.js) stays out of the public build until it is re-read; --final adds it */
-const WITH_FINAL = process.argv.includes('--final');
+/* content/x*.js is material outside the exams (8.5–8.7, 14.12–14.17): kept, never built */
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || path.join(HERE, '..', 'index.html');
 
 const LESSONS = [];
@@ -74,7 +73,7 @@ ctx.tbl = (caption, head, rows, o = {}) => {
 };
 
 vm.createContext(ctx);
-const files = fs.readdirSync(path.join(HERE, 'content')).filter((f) => /^c\d.*\.js$/.test(f) && (WITH_FINAL || !/^c3/.test(f))).sort();
+const files = fs.readdirSync(path.join(HERE, 'content')).filter((f) => /^c\d.*\.js$/.test(f)).sort();
 for (const f of files) {
   const code = fs.readFileSync(path.join(HERE, 'content', f), 'utf8');
   vm.runInContext(code, ctx, { filename: f, timeout: 5000 });

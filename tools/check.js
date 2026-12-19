@@ -188,6 +188,13 @@ function run(data, books) {
   L.forEach((les, li) => {
     if (les.part === 'II. მეორე შუალედური' && les.no && !linked.has(li)) E(`lesson ${les.no}`, 'not in the syllabus panel topic table');
   });
+  /* the final covers every numbered lesson except week 8 (consciousness is not among the final topics) */
+  const ftopics = (plan.match(/<table class="ft wrap left topics fin">[\s\S]*?<\/table>/) || [''])[0];
+  if (!ftopics) E('REFS.plan', 'final topic table missing');
+  const flinked = new Set([...ftopics.matchAll(/data-li="(\d+)"/g)].map((m) => +m[1]));
+  L.forEach((les, li) => {
+    if (les.no && +les.week !== 8 && !flinked.has(li)) E(`lesson ${les.no}`, 'not in the final topic table');
+  });
 
   return errs;
 }
@@ -231,6 +238,10 @@ if (!PLANT) {
       const i = d.LESSONS.findIndex((l) => l.no === '9.5');
       d.REFS.plan = d.REFS.plan.split(`data-li="${i}"`).join('data-li="0"');
     }, /not in the syllabus panel/],
+    ['final coverage', (d) => {
+      const i = d.LESSONS.findIndex((l) => l.no === '12.7');
+      d.REFS.plan = d.REFS.plan.split(`data-li="${i}"`).join('data-li="0"');
+    }, /not in the final topic table/],
   ];
   let bad = 0;
   for (const [name, f, re] of plants) {

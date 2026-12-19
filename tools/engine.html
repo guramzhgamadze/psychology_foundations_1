@@ -342,7 +342,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
   <header class="top">
     <div>
       <h1>ფსიქოლოგიის საფუძვლები 1: ნაბიჯ-ნაბიჯ</h1>
-      <p class="sub">II შუალედურის მასალა: ახსნები, ქვიზები და საცდელი ტესტები. წყაროები: გერიგი და ზიმბარდო, „ფსიქოლოგია და ცხოვრება“; იმედაძე, „ფსიქოლოგია“.</p>
+      <p class="sub">ფინალურისა და II შუალედურის მასალა: ახსნები, ქვიზები და საცდელი ტესტები. წყაროები: გერიგი და ზიმბარდო, „ფსიქოლოგია და ცხოვრება“; იმედაძე, „ფსიქოლოგია“.</p>
     </div>
     <div class="tools">
       <button class="toolbtn" data-act="panel" data-tab="t">ტერმინები</button>
@@ -801,7 +801,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
   function openPanel(tab) {
     lastFocus = document.activeElement;
     var key = tab === 's' ? 'plan' : 'terms';
-    document.getElementById('panelTitle').textContent = tab === 's' ? 'II შუალედურის საკითხები და სილაბუსი' : 'ტერმინები';
+    document.getElementById('panelTitle').textContent = tab === 's' ? 'გამოცდების საკითხები და სილაბუსი' : 'ტერმინები';
     var R = REFS[key];
     document.getElementById('panelBody').innerHTML = fmt(typeof R === 'string' ? R : R.html);
     Array.prototype.forEach.call($panel.querySelectorAll('.tab'), function (b) { b.classList.toggle('sel', b.getAttribute('data-tab') === tab); });
