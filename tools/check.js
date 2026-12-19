@@ -77,6 +77,7 @@ function run(data, books) {
     if (!les.test && !les.recap) E(les.id, 'no recap');
     les.steps.forEach((st, si) => {
       const w = `${les.id}.${si + 1}`;
+      if (les.test && st.t !== 'learn' && !st.origin) E(w, 'test question without origin');
       /* structure */
       if (st.t === 'learn') {
         if (!st.title || !st.html) E(w, 'learn without title or html');
@@ -205,6 +206,7 @@ if (!PLANT) {
 } else {
   const plants = [
     ['anchor', (d) => { const s = d.LESSONS.flatMap((l) => l.steps).find((x) => x.anc && x.anc.length); s.anc[0] = s.anc[0].replace(/:\s*(.+)$/, ': ეს ფრაზა წიგნში არ არის'); }, /anchor not on/],
+    ['origin', (d) => { const s = d.LESSONS.filter((l) => l.test).flatMap((l) => l.steps).find((x) => x.origin); delete s.origin; }, /without origin/],
     ['mc answer', (d) => { const s = d.LESSONS.flatMap((l) => l.steps).find((x) => x.t === 'mc'); s.a = 9; }, /answer index out of range/],
     ['why for right answer', (d) => { const s = d.LESSONS.filter((l) => !l.test).flatMap((l) => l.steps).find((x) => x.t === 'mc' && x.why); s.why[s.a] = 'ზედმეტი'; }, /why\[\] given/],
     ['src page without anchor', (d) => { const s = d.LESSONS.flatMap((l) => l.steps).find((x) => x.t === 'learn' && x.src); s.src = s.src + ', 999'; }, /has no anchor/],

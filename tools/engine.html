@@ -608,7 +608,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
     } else {
       act = '<div class="actions">' + backBtn(i) + '</div>';
     }
-    return '<article class="card"><div class="eyebrow">' + (L.test ? 'ტესტი' : (st.eyebrow || 'ქვიზი')) + '</div>' + src + refsFor(st, L, false) +
+    return '<article class="card"><div class="eyebrow">' + (L.test ? 'ტესტი' + (st.origin ? ' · ' + st.origin : '') : (st.eyebrow || 'ქვიზი')) + '</div>' + src + refsFor(st, L, false) +
       '<div class="q">' + fmt(st.q) + '</div>' + body + extra + fb + act + '</article>';
   }
 
@@ -617,7 +617,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
     var draft = S.open[id] || '';
     var showModel = dn || V.shown;
     if (L.test && !showModel) src = '';
-    var out = '<article class="card"><div class="eyebrow">' + (st.eyebrow || 'ღია კითხვა') + '</div>' + src + refsFor(st, L, false) +
+    var out = '<article class="card"><div class="eyebrow">' + (st.eyebrow || 'ღია კითხვა') + (st.origin ? ' · ' + st.origin : '') + '</div>' + src + refsFor(st, L, false) +
       '<div class="q">' + fmt(st.q) + '</div>' +
       '<p class="fmt-hint">ჯერ პასუხი შენით ჩამოაყალიბე: დაწერე აქ ან ფურცელზე. შემდეგ ნიმუშს შეადარე.</p>' +
       '<textarea class="own-ans" id="own" aria-label="ჩემი პასუხი" placeholder="ჩემი პასუხი…">' + draft.replace(/</g, '&lt;') + '</textarea>';
