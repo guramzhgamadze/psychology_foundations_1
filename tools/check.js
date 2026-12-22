@@ -183,17 +183,45 @@ function run(data, books) {
     if (!les) E('REFS.plan', `link to lesson index ${m[1]}, which does not exist`);
     else if (les.no && les.no !== m[2]) E('REFS.plan', `link „${m[2]}“ opens lesson ${les.no}`);
   }
+  /* tags: the lecturer's final topics are thinking, speech, intelligence, sensation, perception and attention, memory.
+     Weeks 1, 2 (introduction, research methods) and 8 (consciousness) are outside them: each of their lessons says so,
+     no other lesson does. 8.5–8.7 were not in midterm 2 either; 14.12–14.17 are the syllabus's additional reading.
+     4.7–4.8 (structure of the sense organs) are syllabus week 4 but were left out of midterm 1: tagged so, part I only,
+     and listed in the final table, since the lecturer's final topic is sensation without that limit. */
+  const NOT_FINAL_WEEKS = new Set([1, 2, 8]);
+  const TAGS = ['ფინალურში არ შედის', 'II შუალედურსა და ფინალურში არ შედის', 'დამატებითი მასალა', 'I შუალედურში არ შედიოდა'];
+  const notFinal = (les) => /ფინალურში არ შედის/.test(les.tag || '');
+  const notMid2 = (les) => /II შუალედურ/.test(les.tag || '');
+  L.forEach((les) => {
+    if (les.tag && !TAGS.includes(les.tag)) E(les.id, `unknown tag „${les.tag}“`);
+    if (!les.no) { if (les.tag) E(les.id, 'tag on a test'); return; }
+    if (NOT_FINAL_WEEKS.has(+les.week) && !notFinal(les)) E(`lesson ${les.no}`, `week ${les.week} lesson without the „not in the final“ tag`);
+    if (!NOT_FINAL_WEEKS.has(+les.week) && notFinal(les)) E(`lesson ${les.no}`, `tagged „not in the final“ in week ${les.week}`);
+    if (les.tag === 'I შუალედურში არ შედიოდა' && !/^I\. /.test(les.part || '')) E(`lesson ${les.no}`, 'tagged „not in midterm 1“ outside part I');
+  });
+  /* the midterm-2 topic table links every part-II lesson except those tagged „not in midterm 2“ */
   const topics = (plan.match(/<table class="ft wrap left topics">[\s\S]*?<\/table>/) || [''])[0];
   const linked = new Set([...topics.matchAll(/data-li="(\d+)"/g)].map((m) => +m[1]));
   L.forEach((les, li) => {
-    if (les.part === 'II. მეორე შუალედური' && les.no && !linked.has(li)) E(`lesson ${les.no}`, 'not in the syllabus panel topic table');
+    if (les.part !== 'II. მეორე შუალედური' || !les.no) return;
+    if (!notMid2(les) && !linked.has(li)) E(`lesson ${les.no}`, 'not in the syllabus panel topic table');
+    if (notMid2(les) && linked.has(li)) E(`lesson ${les.no}`, 'tagged „not in midterm 2“ but linked in the midterm topic table');
   });
-  /* the final covers every numbered lesson except week 8 (consciousness is not among the final topics) */
+  /* the final topic table links every numbered lesson except those tagged „not in the final“ */
   const ftopics = (plan.match(/<table class="ft wrap left topics fin">[\s\S]*?<\/table>/) || [''])[0];
   if (!ftopics) E('REFS.plan', 'final topic table missing');
   const flinked = new Set([...ftopics.matchAll(/data-li="(\d+)"/g)].map((m) => +m[1]));
   L.forEach((les, li) => {
-    if (les.no && +les.week !== 8 && !flinked.has(li)) E(`lesson ${les.no}`, 'not in the final topic table');
+    if (!les.no) return;
+    if (!notFinal(les) && !flinked.has(li)) E(`lesson ${les.no}`, 'not in the final topic table');
+    if (notFinal(les) && flinked.has(li)) E(`lesson ${les.no}`, 'tagged „not in the final“ but linked in the final topic table');
+  });
+  /* the weeks table of the syllabus panel links every numbered lesson */
+  const wtable = (plan.match(/<table class="ft wrap left weeks">[\s\S]*?<\/table>/) || [''])[0];
+  if (!wtable) E('REFS.plan', 'weeks table missing');
+  const wlinked = new Set([...wtable.matchAll(/data-li="(\d+)"/g)].map((m) => +m[1]));
+  L.forEach((les, li) => {
+    if (les.no && !wlinked.has(li)) E(`lesson ${les.no}`, 'not in the weeks table');
   });
 
   return errs;
@@ -242,6 +270,22 @@ if (!PLANT) {
       const i = d.LESSONS.findIndex((l) => l.no === '12.7');
       d.REFS.plan = d.REFS.plan.split(`data-li="${i}"`).join('data-li="0"');
     }, /not in the final topic table/],
+    ['weeks coverage', (d) => {
+      const i = d.LESSONS.findIndex((l) => l.no === '2.3');
+      d.REFS.plan = d.REFS.plan.split(`data-li="${i}"`).join('data-li="0"');
+    }, /not in the weeks table/],
+    ['tag missing', (d) => { delete d.LESSONS.find((l) => l.no === '8.2').tag; }, /without the „not in the final“ tag/],
+    ['tag outside weeks 1, 2, 8', (d) => { d.LESSONS.find((l) => l.no === '9.1').tag = 'ფინალურში არ შედის'; }, /tagged „not in the final“ in week/],
+    ['unknown tag', (d) => { d.LESSONS.find((l) => l.no === '14.12').tag = 'დამატებითი'; }, /unknown tag/],
+    ['midterm-1 tag outside part I', (d) => { d.LESSONS.find((l) => l.no === '9.1').tag = 'I შუალედურში არ შედიოდა'; }, /outside part I/],
+    ['tagged lesson in the final table', (d) => {
+      const i = d.LESSONS.findIndex((l) => l.no === '1.1');
+      d.REFS.plan = d.REFS.plan.replace('<table class="ft wrap left topics fin">', `<table class="ft wrap left topics fin"><tr><td><button data-act="lesson" data-li="${i}">1.1</button></td></tr>`);
+    }, /but linked in the final topic table/],
+    ['not-in-midterm lesson in the midterm table', (d) => {
+      const i = d.LESSONS.findIndex((l) => l.no === '8.6');
+      d.REFS.plan = d.REFS.plan.replace('<table class="ft wrap left topics">', `<table class="ft wrap left topics"><tr><td><button data-act="lesson" data-li="${i}">8.6</button></td></tr>`);
+    }, /but linked in the midterm topic table/],
   ];
   let bad = 0;
   for (const [name, f, re] of plants) {

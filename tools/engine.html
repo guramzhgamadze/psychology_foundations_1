@@ -85,6 +85,10 @@ button{font:inherit;color:inherit}
 .li.done .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .li .t{font-size:.9rem;line-height:1.35}
 .li .c{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* lesson.tag: „ფინალურში არ შედის“ and the like */
+.tag{display:inline-block;font-size:.72rem;font-weight:600;line-height:1.35;color:var(--hint);background:var(--hint-soft);padding:2px 8px;border-radius:999px}
+.li .tag{margin-top:4px}
+.lhead .tag{align-self:flex-start}
 
 /* გაკვეთილის სათაური და წერტილები */
 .lhead{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
@@ -342,7 +346,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
   <header class="top">
     <div>
       <h1>ფსიქოლოგიის საფუძვლები 1: ნაბიჯ-ნაბიჯ</h1>
-      <p class="sub">ფინალურისა და II შუალედურის მასალა: ახსნები, ქვიზები და საცდელი ტესტები. წყაროები: გერიგი და ზიმბარდო, „ფსიქოლოგია და ცხოვრება“; იმედაძე, „ფსიქოლოგია“.</p>
+      <p class="sub">სილაბუსის 15-ვე კვირა: ახსნები, ქვიზები და საცდელი ტესტები. წყაროები: გერიგი და ზიმბარდო, „ფსიქოლოგია და ცხოვრება“; იმედაძე, „ფსიქოლოგია“.</p>
     </div>
     <div class="tools">
       <button class="toolbtn" data-act="panel" data-tab="t">ტერმინები</button>
@@ -382,7 +386,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
 (function () {
   'use strict';
   var LS = 'psy-found1-v1';
-  function fresh() { return { ans: {}, last: 0, open: {} }; }
+  function fresh() { return { ans: {}, open: {} }; }
   var S;
   try { S = JSON.parse(localStorage.getItem(LS)); } catch (e) { S = null; }
   if (!S || typeof S !== 'object' || !S.ans) S = fresh();
@@ -472,7 +476,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
   var V = { li: 0, si: 0, picks: [], wrong: [], tries: 0, hint: false, fb: null, input: '', inputs: [], bad: [], shown: false };
   function go(li, si, noScroll) {
     V = { li: li, si: si, picks: [], wrong: [], tries: 0, hint: false, fb: null, input: '', inputs: [], bad: [], shown: false };
-    S.last = li; save();
+    S.lastId = LESSONS[li].id; delete S.last; save();
     $nav.classList.remove('open');
     document.getElementById('navBtn').setAttribute('aria-expanded', 'false');
     render();
@@ -493,7 +497,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
       if (L.part !== part) { part = L.part; out += '<li class="part">' + part + '</li>'; }
       var all = ex > 0 && d === ex;
       out += '<li><button class="li' + (li === V.li ? ' cur' : '') + (all ? ' done' : '') + '" data-act="lesson" data-li="' + li + '">' +
-        '<span class="n">' + (all ? '✓' : (L.test ? '★' : lessonNo(li))) + '</span><span class="t">' + L.title + '</span><span class="c">' + (ex ? d + '/' + ex : '') + '</span></button></li>';
+        '<span class="n">' + (all ? '✓' : (L.test ? '★' : lessonNo(li))) + '</span><span class="t">' + L.title + (L.tag ? '<br><span class="tag">' + L.tag + '</span>' : '') + '</span><span class="c">' + (ex ? d + '/' + ex : '') + '</span></button></li>';
     });
     document.getElementById('navList').innerHTML = out;
     document.getElementById('navCur').innerHTML = '<b>' + (LESSONS[V.li].test ? 'ტესტი' : 'გაკვეთილი ' + lessonNo(V.li)) + '</b> · ' + LESSONS[V.li].title;
@@ -531,7 +535,7 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
   function renderMain() {
     var L = LESSONS[V.li], n = L.steps.length;
     var head = '<div class="lhead"><div class="lnum">' + L.part + ' · ' + (L.test ? 'ტესტი' : 'გაკვეთილი ' + lessonNo(V.li)) + ' · ' +
-      (V.si < n ? 'ნაბიჯი ' + (V.si + 1) + ' / ' + n : 'შეჯამება') + '</div><h2>' + L.title + '</h2>' + dots(L) + '</div>';
+      (V.si < n ? 'ნაბიჯი ' + (V.si + 1) + ' / ' + n : 'შეჯამება') + '</div><h2>' + L.title + '</h2>' + (L.tag ? '<div class="tag">' + L.tag + '</div>' : '') + dots(L) + '</div>';
     $main.innerHTML = head + (V.si >= n ? recapHTML(L) : stepHTML(L, V.si));
   }
 
@@ -904,7 +908,10 @@ textarea.own-ans{width:100%;min-height:120px;padding:10px 12px;font:inherit;colo
   }
   window.addEventListener('hashchange', fromHash);
   if (!fromHash()) {
-    var start = (typeof S.last === 'number' && LESSONS[S.last]) ? S.last : 0;
+    /* saves before the syllabus-complete version hold only S.last, an index into the 112 lessons of commit d850ea5 */
+    var V1 = 'w3a w3b w3c w3d w3e w4a w4b w4c w4d w4e w4f w5a w5b w5c w5d w5e w6a w6b w6c w6d w6e w6f w6g w6h w6i w7a w7b w7c w7d w8a w8b w8c w8d w9a w9b w9c w9d w9e w9f w9g w9h w10a w10b w10c w10d w10e w10f w10g w10h w10i w10j w10k w10l w10m w10n w11a w11b w11c w11d t2v1 t2v2 t2v3 t2v4 t2v5 t2v6 w11e w11f w11g w11h w11i w12a w12b w12c w12d w12e w12f w12g w12h w12i w12j w12k w12l w13a w13b w14a w14b w14c w14d w14e w14f w14g w14h w14i w14j w14k w15a w15b w15c w15d w15e w15f w15g w15h w15i w15j w15k w15l w15m tfv1 tfv2 tfv3 tfv4'.split(' ');
+    var id = S.lastId || (typeof S.last === 'number' ? V1[S.last] : ''), start = 0;
+    for (var k = 0; k < LESSONS.length; k++) if (LESSONS[k].id === id) start = k;
     go(start, furthest(start), true);
   }
 })();

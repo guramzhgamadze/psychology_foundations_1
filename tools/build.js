@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const HERE = __dirname;
-/* content/x*.js is material outside the exams (8.5–8.7, 14.12–14.17): kept, never built */
+/* content/x*.js would be kept out of the build (none at present: since 2026-12-19 every lesson is built, tagged when outside an exam) */
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || path.join(HERE, '..', 'index.html');
 
 const LESSONS = [];
