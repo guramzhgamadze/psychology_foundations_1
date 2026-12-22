@@ -14,7 +14,7 @@ const BOOK = { 'ზ': 'ზიმბარდო', 'ი': 'იმედაძე'
 
 const norm = (s) => String(s)
   .replace(/<[^>]+>/g, ' ')
-  .replace(/[­​-‍﻿]/g, '')
+  .replace(/[\u00AD\u200B-\u200D\uFEFF]/g, '')
   .replace(/[„“”"«»~‘’'`]/g, '')
   .replace(/[–—−-]/g, '-')
   .replace(/[¹²³⁴⁵⁶⁷⁸⁹⁰]/g, '')
@@ -185,7 +185,7 @@ function run(data, books) {
   }
   /* tags: the lecturer's final topics are thinking, speech, intelligence, sensation, perception and attention, memory.
      Weeks 1, 2 (introduction, research methods) and 8 (consciousness) are outside them: each of their lessons says so,
-     no other lesson does. 8.5–8.7 were not in midterm 2 either; 14.12–14.17 are the syllabus's additional reading.
+     no other lesson does; engine.html labels a numbered lesson without any tag „ფინალურში შედის“ in green. 8.5–8.7 were not in midterm 2 either; 14.12–14.17 are the syllabus's additional reading.
      4.7–4.8 (structure of the sense organs) are syllabus week 4 but were left out of midterm 1: tagged so, part I only,
      and listed in the final table, since the lecturer's final topic is sensation without that limit. */
   const NOT_FINAL_WEEKS = new Set([1, 2, 8]);
